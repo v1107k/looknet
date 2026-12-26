@@ -13,7 +13,7 @@
 - **Бэкенд НЕ задеплоен.** На проде стоит версия примерно от 2026-11-17 (`44272073`). В main с тех пор
   влиты PR #116–#123 (последний коммит — merge PR #123, `0c46ae7`, или новее). Автодеплой бэкенда
   (`production-deploy.yml`: scp в `/home/apps/backend` + `sudo /home/apps/.deploy.sh backend`) в GitHub не запускался.
-- Фронтенд-сервер: `45.77.117.105`, приложение в `/home/apps/frontend`, PM2 `frontend`, порт 3256.
+- Фронтенд-сервер: `<PROD_SERVER_IP>` (возьми из локального SSH-конфига владельца), приложение в `/home/apps/frontend`, PM2 `frontend`, порт 3256.
   Бэкенд обычно в `/home/apps/backend`. Проверь сам: может быть на том же сервере или на другом.
 - Изображения лежат в S3 (`mpny-client`, us-east-2). Сейчас S3 отвечает `403 AllAccessDisabled`, AWS ещё
   восстанавливает аккаунт после оплаты. Это не ошибка деплоя.
@@ -57,7 +57,9 @@ PR #116 исправил чтение ключей Stripe и включил пр
   (Stripe повторяет их 3 дня, так что до получения ключа ничего не теряется).
 - `STRIPE_SIGNATURE_VERIFY=true` (это значение по умолчанию).
 - Для перевода контента нужен `OPENAI_KEY`: проверь, что он есть. Он уже используется для AI-описаний.
-  Необязательные: `CONTENT_TRANSLATE_MODEL`, `CONTENT_AUTO_TRANSLATE` (по умолчанию включено).
+  Необязательные: `CONTENT_TRANSLATE_MODEL` (`gpt-4o-mini`), `CONTENT_AUTO_TRANSLATE=false` (выключено по умолчанию после `I18N-COST-1`, не включать без лимитов).
+- `CORS_ALLOWED_ORIGINS` (после влития hardening PR): по умолчанию разрешены `https://www.looknet.com`, `https://looknet.com`, `https://admin.looknet.com`, `https://localhost`, `capacitor://localhost`. Добавь сюда staging/preview-домены, если нужны.
+- **Порядок выката OAuth (hardening PR):** сначала выкати `looknet-backend` (добавляет `/api/auth/oauth/exchange` и `/api/auth/oauth/link-code`), затем `looknet-front`.
 
 ## Шаг 4. Выкатить код бэкенда
 
